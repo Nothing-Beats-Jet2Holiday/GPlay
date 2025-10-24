@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPlay</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <h1>GPlay</h1>
+            </div>
+            <div class="search-bar">
+                <input type="text" placeholder="비디오 검색...">
+                <button type="button">검색</button>
+            </div>
+            <div class="nav-buttons">
+                <button class="upload-btn">업로드</button>
+                <button class="login-btn">로그인</button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="video-grid">
+            <a href="video.html?vid=1" class="video-card">
+                <div class="video-thumbnail">
+                    <img src="resources/video1/thumbnail.png" alt="비디오 썸네일">
+                    <span class="duration">3:30</span>
+                </div>
+                <div class="video-info">
+                    <h3>Beggin</h3>
+                    </p>
+                </div>
+            </a>
+        </section>
+        <section class="video-grid">
+            <a href="video.html?vid=2" class="video-card">
+                <div class="video-thumbnail">
+                    <img src="resources/video2/thumbnail.png" alt="비디오 썸네일">
+                    <span class="duration">3:20</span>
+                </div>
+                <div class="video-info">
+                    <h3>Bye Bye Bye</h3>
+                    </p>
+                </div>
+            </a>
+        </section>
+        <section class="video-grid">
+            <a href="video.html?vid=3" class="video-card">
+                <div class="video-thumbnail">
+                    <img src="resources/video3/thumbnail.png" alt="비디오 썸네일">
+                    <span class="duration">3:33</span>
+                </div>
+                <div class="video-info">
+                    <h3>I Dont Wanna Know</h3>
+                    </p>
+                </div>
+            </a>
+        </section>
+    </main>
+
+    <script>
+        const modal = document.getElementById('video-modal');
+        const video = document.getElementById('video-player');
+        const closeButton = document.getElementsByClassName('close-button')[0];
+        const playPauseBtn = document.getElementById('play-pause-btn');
+        const currentTimeSpan = document.getElementById('current-time');
+        const durationSpan = document.getElementById('duration');
+        const seekBar = document.getElementById('seek-bar');
+        const volumeBar = document.getElementById('volume-bar');
+
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${m}:${s.toString().padStart(2, '0')}`;
+        }
+
+        video.addEventListener('loadedmetadata', () => {
+            durationSpan.textContent = formatTime(video.duration);
+            seekBar.max = Math.floor(video.duration);
+        });
+
+        video.addEventListener('timeupdate', () => {
+            currentTimeSpan.textContent = formatTime(video.currentTime);
+            seekBar.value = Math.floor(video.currentTime);
+        });
+
+        function openVideoModal() {
+            modal.style.display = 'block';
+            video.play();
+        }
+
+        closeButton.onclick = function() {
+            modal.style.display = 'none';
+            video.pause();
+        }
+
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = 'none';
+                video.pause();
+            }
+        }
+
+        playPauseBtn.onclick = function() {
+            if (video.paused) {
+                video.play();
+                playPauseBtn.textContent = '⏸️';
+            } else {
+                video.pause();
+                playPauseBtn.textContent = '▶️';
+            }
+        };
+
+        seekBar.oninput = function() {
+            video.currentTime = seekBar.value;
+        };
+
+        volumeBar.oninput = function() {
+            video.volume = volumeBar.value;
+        };
+
+        video.onplay = function() {
+            playPauseBtn.textContent = '⏸️';
+        };
+        video.onpause = function() {
+            playPauseBtn.textContent = '▶️';
+        };
+
+        // 업로드 영상 목록 동적 렌더링
+        function renderUploads() {
+            const uploads = JSON.parse(localStorage.getItem('uploads') || '[]');
+            if (!uploads.length) return;
+            const main = document.querySelector('main');
+            uploads.forEach(upload => {
+                const section = document.createElement('section');
+                section.className = 'video-grid';
+                section.innerHTML = `
+                    <a href="video.html?vid=${upload.vid}" class="video-card">
+                        <div class="video-thumbnail">
+                            <img src="${upload.thumbData}" alt="비디오 썸네일">
+                            <span class="duration">--:--</span>
+                        </div>
+                        <div class="video-info">
+                            <h3>${upload.title}</h3>
+                        </div>
+                    </a>
+                `;
+                main.appendChild(section);
+            });
+        }
+        renderUploads();
+    </script>
+</body>
+</html>

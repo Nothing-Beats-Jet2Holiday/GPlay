@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>비디오 재생</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <a href="index.html"><h1>GPlay</h1></a>
+            </div>
+        </nav>
+    </header>
+    <main>
+        <div class="video-player-wrapper">
+            <video id="video-player"><!-- src는 JS에서 설정 --></video>
+            <div class="custom-controls">
+                <button id="play-pause-btn">▶️</button>
+                <span id="current-time">0:00</span> / <span id="duration">0:00</span>
+                <input type="range" id="seek-bar" value="0" min="0" max="100">
+                <input type="range" id="volume-bar" min="0" max="1" step="0.01" value="1">
+            </div>
+        </div>
+        <div class="video-details">
+            <h2 id="video-title">테스트</h2>
+            <div class="video-actions">
+                <button class="like-btn">👍 좋아요</button>
+                <button class="comment-btn">💬 댓글</button>
+            </div>
+        </div>
+    </main>
+    <script>
+    // vid 파라미터에 따라 비디오 파일 경로와 제목을 동적으로 설정
+    function getQueryParam(name) {
+        const url = new URL(window.location.href);
+        return url.searchParams.get(name);
+    }
+    const vid = getQueryParam('vid') || '1';
+    let vname = ""
+    let vuploader = ""
+    let vdate = new Date()
+    const video = document.getElementById('video-player');
+    const videoTitle = document.getElementById('video-title');
+    video.src = '../resources/video'+vid+'/video.mp4';
+    fetch('../resources/video'+vid+'/info.json')
+    .then((response) => response.json())
+    .then((json) => {
+        videoTitle.textContent = json.name || ""
+        vuploader = json.uploader || "Various Uploader"
+        vdate = new Date(json.date) || new Date()
+        console.log(json)
+    });
+    if (vname != undefined && vname != null) {
+        console.log("success")
+    } else {
+        // 업로드된 영상
+        const uploads = JSON.parse(localStorage.getItem('uploads') || '[]');
+        const found = uploads.find(u => String(u.vid) === String(vid));
+        if (found) {
+            video.src = found.videoData;
+            videoTitle.textContent = found.title;
+        } else {
+            videoTitle.textContent = '영상을 찾을 수 없습니다';
+        }
+    }
+
+    const playPauseBtn = document.getElementById('play-pause-btn');
+    const currentTimeSpan = document.getElementById('current-time');
+    const durationSpan = document.getElementById('duration');
+    const seekBar = document.getElementById('seek-bar');
+    const volumeBar = document.getElementById('volume-bar');
+
+    function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${m}:${s.toString().padStart(2, '0')}`;
+    }
+
+    function setVideoEvents() {
+        video.addEventListener('loadedmetadata', () => {
+            durationSpan.textContent = formatTime(video.duration);
+            seekBar.max = Math.floor(video.duration);
+        });
+
+        video.addEventListener('timeupdate', () => {
+            currentTimeSpan.textContent = formatTime(video.currentTime);
+            seekBar.value = Math.floor(video.currentTime);
+        });
+    }
+
+    setVideoEvents();
+    // src를 동적으로 바꾼 후에도 loadedmetadata 이벤트가 정확히 동작하도록
+    video.onloadedmetadata = function() {
+        durationSpan.textContent = formatTime(video.duration);
+        seekBar.max = Math.floor(video.duration);
+    };
+
+    playPauseBtn.onclick = function() {
+        if (video.paused) {
+            video.play();
+            playPauseBtn.textContent = '⏸️';
+        } else {
+            video.pause();
+            playPauseBtn.textContent = '▶️';
+        }
+    };
+
+    seekBar.oninput = function() {
+        video.currentTime = seekBar.value;
+    };
+
+    volumeBar.oninput = function() {
+        video.volume = volumeBar.value;
+    };
+
+    video.onplay = function() {
+        playPauseBtn.textContent = '⏸️';
+    };
+    video.onpause = function() {
+        playPauseBtn.textContent = '▶️';
+    };
+    </script>
+</body>
+</html>
